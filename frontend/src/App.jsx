@@ -151,18 +151,18 @@ export default function App() {
     }
   }
 
-  async function carregarSugestoes(nichoId = null) {
-  setCarregandoSugestoes(true);
+    async function carregarSugestoes(nichoId = null) {
+    setCarregandoSugestoes(true);
 
-  try {
-    setSugestoes(await listarSugestoes(nichoId));
-    setErro("");
-  } catch (e) {
-    setErro(e.message);
-  } finally {
-    setCarregandoSugestoes(false);
+    try {
+      setSugestoes(await listarSugestoes(nichoId));
+      setErro("");
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setCarregandoSugestoes(false);
+    }
   }
-}
 
   async function carregarConfiguracoesPesquisa() {
     try {
@@ -652,7 +652,7 @@ async function analisarEmpresaIA(id) {
           ) : (
             <button
               className="primary"
-              onClick={carregarSugestoes}
+              onClick={() => carregarSugestoes()}
               disabled={carregandoSugestoes}
             >
               <RefreshCw size={17} /> Atualizar sugestões

@@ -162,12 +162,15 @@ export async function listarSugestoes(nichoId = null) {
     : `${API_URL}/sugestoes`;
 
   const resposta = await fetch(url);
+  const dados = await resposta.json();
 
   if (!resposta.ok) {
-    throw new Error("Não foi possível carregar as sugestões");
+    throw new Error(
+      dados.erro || `Erro ao carregar sugestões. Status: ${resposta.status}`
+    );
   }
 
-  return resposta.json();
+  return dados;
 }
 
 // ANALISAR UMA EMPRESA INDIVIDUALMENTE COM IA

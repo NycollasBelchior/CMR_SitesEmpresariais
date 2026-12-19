@@ -11,13 +11,22 @@ async function listar(req, res) {
 
     let resultado;
 
-    if (nichoId) {
+    if (nichoId && nichoId !== "null" && nichoId !== "undefined") {
+      const nichoIdNumerico = Number(nichoId);
+
+      if (!Number.isInteger(nichoIdNumerico) || nichoIdNumerico <= 0) {
+        return res.status(400).json({
+          erro: 'ID do nicho inválido.'
+        });
+      }
+
       resultado = await pool.query(`
         SELECT *
         FROM sugestoes_ia
         WHERE nicho_id = $1
         ORDER BY criado_em DESC
-      `, [Number(nichoId)]);
+      `, [nichoIdNumerico]);
+
     } else {
       resultado = await pool.query(`
         SELECT *
@@ -30,6 +39,7 @@ async function listar(req, res) {
 
   } catch (erro) {
     console.error('Erro ao listar sugestões:', erro);
+
     res.status(500).json({
       erro: 'Erro ao buscar sugestões'
     });
