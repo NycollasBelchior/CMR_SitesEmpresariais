@@ -1,0 +1,9 @@
+
+{
+  "appId": "com.nyck.crm",
+  "appName": "CRM NYCK",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  }
+}

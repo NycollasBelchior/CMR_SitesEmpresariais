@@ -576,19 +576,20 @@ export default function ConfiguracoesProspeccao() {
                     Orçamento inicial: US${" "}
                     {consumoIA.orcamentoInicial.toFixed(2)}
                   </p>
-
                   <p>Custo acumulado: US$ {consumoIA.custoTotal.toFixed(6)}</p>
-
+                  <p>
+                    Limite de alerta: US$ {consumoIA.limiteAlerta.toFixed(2)}
+                  </p>
                   <p>
                     Saldo estimado: US$ {consumoIA.saldoEstimado.toFixed(6)}
                   </p>
-
                   <p>Análises realizadas: {consumoIA.analises}</p>
                   <p>Tokens de entrada: {consumoIA.tokensEntrada}</p>
                   <p>Tokens de saída: {consumoIA.tokensSaida}</p>
+                </div>
 
+                <div className="ia-reservas">
                   <hr />
-
                   <h4>Reservas pendentes</h4>
 
                   <p>Quantidade: {reservasPendentes.length}</p>
