@@ -188,6 +188,23 @@ export async function analisarSugestao(id) {
   return dados;
 }
 
+
+ // ANALISAR EMPRESAS EM LOTE COM IA
+export async function analisarSugestoesEmLote() {
+  const resposta = await fetch(`${API_URL}/sugestoes/analisar-lote`, {
+    method: "POST"
+  });
+
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    throw new Error(dados.erro || "Não foi possível analisar as empresas");
+  }
+
+  return dados;
+}
+
+
 export async function salvarSugestao(sugestao) {
   const resposta = await fetch(`${API_URL}/sugestoes`, {
     method: "POST",
@@ -347,6 +364,83 @@ export async function pesquisarEmpresas(nichoId, cidadeIds) {
 
   if (!resposta.ok) {
     throw new Error(dados.erro || "Erro ao pesquisar empresas");
+  }
+
+  return dados;
+}
+
+// ========================================
+// CONTROLE E FINANCEIRO DA IA
+// ========================================
+
+// CONSULTAR CONFIGURAÇÃO DA IA
+export async function obterConfiguracaoIA() {
+  const resposta = await fetch(`${API_URL}/ia/configuracao`);
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    throw new Error(dados.erro || "Erro ao consultar configuração da IA");
+  }
+
+  return dados;
+}
+
+// ATIVAR OU DESATIVAR IA
+export async function alterarEstadoIA(ativa) {
+  const resposta = await fetch(`${API_URL}/ia/estado`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ ativa }),
+  });
+
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    throw new Error(dados.erro || "Erro ao alterar estado da IA");
+  }
+
+  return dados;
+}
+
+// CONSULTAR CONSUMO E ORÇAMENTO
+export async function obterConsumoIA() {
+  const resposta = await fetch(`${API_URL}/ia/consumo`);
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    throw new Error(dados.erro || "Erro ao consultar consumo da IA");
+  }
+
+  return dados;
+}
+
+
+
+// CONSULTAR RESERVAS PENDENTES DA IA
+export async function obterReservasPendentesIA() {
+  const resposta = await fetch(`${API_URL}/ia/reservas-pendentes`);
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    throw new Error(
+      dados.erro || "Erro ao consultar reservas pendentes da IA"
+    );
+  }
+
+  return dados;
+}
+
+// CONSULTAR HISTÓRICO DE CONSUMO DA IA
+export async function obterHistoricoIA() {
+  const resposta = await fetch(`${API_URL}/ia/historico`);
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    throw new Error(
+      dados.erro || "Erro ao consultar histórico da IA"
+    );
   }
 
   return dados;

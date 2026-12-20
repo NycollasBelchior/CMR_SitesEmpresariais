@@ -1449,3 +1449,1027 @@ td small { color: #8f8e87; margin-top: 4px; font-size: 10px; }
     flex: 1;
   }
 }
+
+
+/* ========================================
+   AJUSTES MOBILE - CRM NYCK
+======================================== */
+
+@media (max-width: 600px) {
+
+  /* Estrutura geral */
+  .app {
+    min-width: 320px;
+  }
+
+  .sidebar {
+    width: 58px;
+    padding: 16px 7px;
+  }
+
+  .brand {
+    margin: 0 2px 35px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    font-size: 19px;
+  }
+
+  .main {
+    width: calc(100% - 58px);
+    min-width: 0;
+    padding: 22px 12px;
+  }
+
+  /* Cabeçalhos */
+  header {
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  header p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* Painéis */
+  .panel {
+    border-radius: 10px;
+  }
+
+  .panel-head {
+    padding: 15px;
+    gap: 12px;
+  }
+
+  .panel-head h2 {
+    font-size: 14px;
+  }
+
+  .panel-head p {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  /* Indicadores */
+  .stats,
+  .dashboard-stats,
+  .config-resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+
+  .stat,
+  .config-resumo-card {
+    padding: 13px;
+    border-radius: 9px;
+  }
+
+  .stat span,
+  .config-resumo-card span {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .stat strong,
+  .config-resumo-card strong {
+    font-size: 21px;
+    margin-top: 8px;
+  }
+
+  .stat svg {
+    right: 10px;
+    top: 12px;
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Cards de prospecção */
+  .sugestoes-lista {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .sugestao-card {
+    gap: 12px;
+    padding: 13px;
+    border-radius: 9px;
+  }
+
+  .sugestao-topo h3 {
+    font-size: 14px;
+  }
+
+  .sugestao-topo p {
+    font-size: 10px;
+  }
+
+  .sugestao-informacoes {
+    gap: 8px;
+    padding: 10px 0;
+  }
+
+  .sugestao-informacoes span {
+    font-size: 10px;
+  }
+
+  .sugestao-detalhes {
+    gap: 8px;
+  }
+
+  .sugestao-detalhes > div {
+    padding: 9px;
+  }
+
+  .sugestao-detalhes strong {
+    font-size: 11px;
+  }
+
+  .sugestao-motivo {
+    padding: 10px;
+  }
+
+  .sugestao-motivo p {
+    font-size: 10px;
+  }
+
+  .sugestao-acoes {
+    flex-direction: row;
+    gap: 7px;
+  }
+
+  .sugestao-acoes button {
+    padding: 10px 7px;
+    font-size: 10px;
+  }
+
+  /* Tarefas */
+  .tarefa-card {
+    padding: 11px;
+    gap: 8px;
+  }
+
+  .tarefa-titulo-linha strong {
+    font-size: 12px;
+  }
+
+  .tarefa-conteudo p {
+    font-size: 11px;
+  }
+
+  .tarefa-data {
+    font-size: 10px;
+  }
+
+  /* Dashboard */
+  .dashboard {
+    gap: 14px;
+  }
+
+  .dashboard-grid {
+    gap: 12px;
+  }
+
+  .dashboard .panel-head {
+    padding: 14px;
+  }
+
+  .funil-lista {
+    gap: 13px;
+  }
+
+  .funil-legenda {
+    font-size: 11px;
+  }
+
+  .proxima-tarefa {
+    gap: 9px;
+    padding: 11px 0;
+  }
+
+  .proxima-icone {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Configurações */
+  .config-item {
+    padding: 11px;
+    gap: 9px;
+  }
+
+  .config-item-icone {
+    width: 34px;
+    height: 34px;
+  }
+
+  .config-item-info strong {
+    font-size: 12px;
+  }
+
+  .config-item-info span {
+    font-size: 10px;
+  }
+
+  /* Pesquisa */
+  .pesquisa-controles {
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .pesquisa-cidade {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+
+  .pesquisa-resultado {
+    padding: 13px;
+  }
+
+  .pesquisa-resultado-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pesquisa-resultado-card {
+    padding: 11px;
+  }
+
+  .pesquisa-resultado-card strong {
+    font-size: 20px;
+  }
+
+  .pesquisa-resultado-card span {
+    font-size: 10px;
+  }
+
+  /* Formulários e modais */
+  .overlay {
+    padding: 10px;
+  }
+
+  .modal {
+    padding: 16px;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  .modal h2 {
+    font-size: 16px;
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
+  }
+
+  .modal-actions button {
+    flex: 1;
+  }
+
+  /* Botões e filtros */
+  .primary,
+  .secondary {
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+
+  .filtros-status {
+    padding: 12px 14px 8px;
+    gap: 6px;
+  }
+
+  .filtro-btn {
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+
+  .resultado-filtro {
+    padding: 5px 14px 12px;
+  }
+
+  /* Tabelas */
+  th,
+  td {
+    padding: 11px 12px;
+  }
+
+  td,
+  td strong {
+    font-size: 11px;
+  }
+}
+@media (max-width: 600px) {
+  .sidebar {
+    width: 175px;
+    padding: 18px 10px;
+  }
+
+  .brand {
+    margin: 0 5px 30px;
+  }
+
+  .brand > div,
+  .nav-label,
+  .sidebar-bottom {
+    display: block;
+  }
+
+  .brand strong {
+    font-size: 13px;
+  }
+
+  .brand small {
+    font-size: 8px;
+  }
+
+  .nav-item,
+  .nav-item:not(.active) {
+    display: flex;
+    font-size: 11px;
+    padding: 12px 9px;
+  }
+
+  .nav-item.active {
+    justify-content: flex-start;
+    font-size: 11px;
+  }
+
+  .main {
+    width: calc(100% - 175px);
+    padding: 20px 10px;
+  }
+}
+
+
+/* ========================================
+   SIDEBAR RETRÁTIL
+======================================== */
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 20;
+  width: 68px;
+  padding: 20px 9px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  transition: width 0.25s ease;
+}
+
+.sidebar.sidebar-aberta {
+  width: 235px;
+}
+
+.sidebar .brand {
+  position: relative;
+  margin: 0 0 42px;
+  min-height: 40px;
+  align-items: center;
+}
+
+.sidebar .brand > div,
+.sidebar .nav-label,
+.sidebar .sidebar-bottom,
+.sidebar .nav-item span {
+  display: none;
+}
+
+.sidebar.sidebar-aberta .brand > div,
+.sidebar.sidebar-aberta .nav-label,
+.sidebar.sidebar-aberta .sidebar-bottom,
+.sidebar.sidebar-aberta .nav-item span {
+  display: block;
+}
+
+.sidebar-toggle {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid #393a36;
+  border-radius: 9px;
+  background: #222526;
+  color: #d6b66e;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.sidebar.sidebar-aberta .brand {
+  justify-content: space-between;
+}
+
+.sidebar .nav-item {
+  width: 100%;
+  min-height: 43px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sidebar.sidebar-fechada .nav-item {
+  justify-content: center;
+  padding: 11px 0;
+}
+
+.sidebar .nav-item svg {
+  flex-shrink: 0;
+}
+
+.sidebar.sidebar-aberta .nav-item.active {
+  font-size: 13px;
+}
+
+.sidebar .nav-count {
+  margin-left: auto;
+}
+
+.sidebar.sidebar-aberta .nav-item .soon {
+  margin-left: auto;
+}
+
+.sidebar.sidebar-aberta .sidebar-bottom {
+  margin-top: auto;
+  padding: 15px 5px;
+}
+
+/* Espaço reservado para o menu */
+
+.main {
+  width: calc(100% - 68px);
+  margin-left: 68px;
+  padding: 38px 4%;
+  transition: margin-left 0.25s ease, width 0.25s ease;
+}
+
+/* Sidebar aberta no desktop */
+
+@media (min-width: 601px) {
+  .app:has(.sidebar-aberta) .main {
+    width: calc(100% - 235px);
+    margin-left: 235px;
+  }
+}
+
+/* Sidebar sobreposta no celular */
+
+@media (max-width: 600px) {
+  .sidebar {
+    width: 58px;
+    padding: 16px 7px;
+  }
+
+  .sidebar.sidebar-aberta {
+    width: 220px;
+    box-shadow: 10px 0 35px #0009;
+  }
+
+  .main {
+    width: calc(100% - 58px);
+    margin-left: 58px;
+    padding: 20px 10px;
+  }
+
+  .sidebar .brand {
+    margin-bottom: 30px;
+  }
+
+  .sidebar .nav-item {
+    min-height: 42px;
+  }
+
+  .sidebar.sidebar-aberta .nav-item {
+    justify-content: flex-start;
+    padding: 11px;
+  }
+
+  .sidebar.sidebar-aberta .nav-item span {
+    display: block;
+  }
+}
+/* CARDS RESPONSIVOS */
+@media (max-width: 600px) {
+  .dashboard-stats,
+  .config-resumo,
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dashboard-stats > *,
+  .config-resumo > *,
+  .stats > * {
+    min-width: 0;
+    padding: 13px;
+  }
+
+  .dashboard-stats h3,
+  .config-resumo h3,
+  .stats h3 {
+    font-size: 20px;
+  }
+
+  .dashboard-stats p,
+  .config-resumo p,
+  .stats p {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 350px) {
+  .dashboard-stats,
+  .config-resumo,
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* PROSPECCAO RESPONSIVA */
+@media (max-width: 600px) {
+  .sugestoes-lista {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .sugestao-card {
+    padding: 13px;
+    min-width: 0;
+  }
+
+  .sugestao-card h3 {
+    font-size: 15px;
+  }
+
+  .sugestao-card p {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .sugestao-acoes {
+    gap: 7px;
+  }
+
+  .sugestao-acoes button {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+}
+
+/* Duas colunas em telas maiores */
+@media (min-width: 601px) and (max-width: 1100px) {
+  .sugestoes-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* PROSPECCAO: CARDS COMPACTOS */
+@media (max-width: 600px) {
+  .sugestao-card {
+    padding: 10px;
+    border-radius: 12px;
+    gap: 8px;
+  }
+
+  .sugestao-topo {
+    gap: 6px;
+  }
+
+  .sugestao-card h3 {
+    font-size: 14px;
+    margin: 0;
+  }
+
+  .sugestao-card p {
+    font-size: 11px;
+    line-height: 1.4;
+    margin: 3px 0;
+  }
+
+  .sugestao-acoes button {
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+}
+
+/* PROSPECCAO: DOIS CARDS POR LINHA */
+@media (max-width: 600px) {
+  .sugestoes-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .sugestao-card {
+    min-width: 0;
+    padding: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .sugestao-card h3 {
+    font-size: 13px;
+  }
+
+  .sugestao-card p {
+    font-size: 10px;
+  }
+
+  .sugestao-acoes {
+    flex-wrap: wrap;
+  }
+
+  .sugestao-acoes button {
+    width: 100%;
+    font-size: 10px;
+  }
+}
+
+/* PROSPECCAO: AJUSTE INTERNO DOS CARDS */
+@media (max-width: 600px) {
+  .sugestao-card {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .sugestao-topo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sugestao-card h3 {
+    font-size: 13px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .sugestao-card p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .sugestao-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: auto;
+  }
+
+  .sugestao-acoes button {
+    width: 100%;
+    padding: 8px 5px;
+    font-size: 10px;
+    white-space: normal;
+  }
+}
+
+/* MINI CARDS DE PROSPECCAO */
+.sugestoes-lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mini-card {
+  padding: 14px;
+  min-width: 0;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.mini-card:hover {
+  transform: translateY(-3px);
+  border-color: #b99a58;
+}
+
+.mini-card-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.mini-card-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  color: #d6b66e;
+  background: #29271f;
+}
+
+.mini-card h3 {
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  margin-bottom: 10px;
+}
+
+.mini-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #aaa;
+  font-size: 11px;
+}
+
+.mini-card-info span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mini-card-pontuacao {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #d6b66e;
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+.mini-card-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #333;
+  padding-top: 10px;
+  margin-top: 12px;
+  color: #d6b66e;
+  font-size: 11px;
+}
+
+@media (max-width: 350px) {
+  .sugestoes-lista {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ========================================
+   PAINEL DE CONTROLE DA INTELIGÊNCIA ARTIFICIAL
+======================================== */
+
+
+.ia-painel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: #141617;
+  border: 1px solid #292c2e;
+  border-radius: 13px;
+  padding: 22px;
+}
+
+.ia-painel h3 {
+  color: #eeeae1;
+  font-size: 17px;
+  margin: 0;
+}
+
+.ia-painel > p {
+  color: #b5b7b8;
+  font-size: 13px;
+  margin: 0;
+}
+
+.ia-painel > p strong {
+  color: #d7b77a;
+}
+
+.ia-painel > button {
+  align-self: flex-start;
+}
+
+.ia-resumo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ia-resumo p {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: 17px;
+  background: #17191b;
+  border: 1px solid #292c2e;
+  border-radius: 10px;
+  color: #92969a;
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.ia-resumo p::first-line {
+  color: #92969a;
+}
+
+.ia-valor-reservado {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.ia-alerta {
+  padding: 13px 15px;
+  background: rgba(215, 183, 122, 0.08);
+  border: 1px solid rgba(215, 183, 122, 0.3);
+  border-radius: 8px;
+  color: #d7b77a !important;
+}
+
+.ia-painel a {
+  color: #d7b77a;
+  font-size: 13px;
+  text-decoration: none;
+  width: fit-content;
+}
+
+.ia-painel a:hover {
+  text-decoration: underline;
+}
+
+.ia-reservas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ia-reservas > p {
+  color: #92969a;
+  font-size: 13px;
+}
+
+.ia-reserva-item {
+  padding: 16px;
+  background: #17191b;
+  border: 1px solid #292c2e;
+  border-radius: 10px;
+  min-width: 0;
+}
+
+.ia-reserva-item strong {
+  color: #d7b77a;
+}
+
+.ia-reserva-item p,
+.ia-reserva-item small {
+  display: block;
+  color: #92969a;
+  font-size: 12px;
+  margin: 9px 0 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .ia-painel {
+    padding: 16px;
+  }
+
+  .ia-resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ia-resumo p {
+    padding: 13px;
+  }
+
+  .ia-valor-reservado {
+    white-space: normal;
+  }
+
+  .config-abas {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .config-abas button {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 12px 9px;
+    font-size: 12px;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .ia-resumo {
+    grid-template-columns: 1fr;
+  }
+
+  .ia-valor-reservado {
+    white-space: normal;
+  }
+}
+
+.reserva-situacao {
+  font-weight: 600;
+}
+
+.reserva-normal {
+  color: #45c78a;
+}
+
+.reserva-atencao {
+  color: #e9b949;
+}
+
+.reserva-critica {
+  color: #ff6565;
+}
+
+
+
+/* HISTÓRICO DE CONSUMO DA IA */
+.ia-historico {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.ia-historico h4 {
+  margin: 0;
+  color: #f0c75e;
+  font-size: 16px;
+}
+
+.ia-historico-item {
+  background: #141617;
+  border: 1px solid #292c2e;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ia-historico-item strong {
+  color: #f0c75e;
+  font-size: 14px;
+}
+
+.ia-historico-item p {
+  margin: 0;
+  color: #d0d0d0;
+  font-size: 13px;
+}
+
+.ia-historico-item small {
+  color: #929292;
+  font-size: 12px;
+}
+
+.ia-historico-item hr {
+  border: 0;
+  border-top: 1px solid #292c2e;
+}
+
+
+
+/* STATUS DO HISTÓRICO DA IA */
+.historico-status {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.historico-status.concluida {
+  color: #4ade80;
+  background: #143322;
+}
+
+.historico-status.reservada {
+  color: #facc15;
+  background: #3b3213;
+}
+
+.historico-status.cancelada {
+  color: #f87171;
+  background: #3b1919;
+}

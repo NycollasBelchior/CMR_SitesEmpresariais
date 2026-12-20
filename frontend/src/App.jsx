@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import {
   Sparkles,
@@ -34,6 +33,7 @@ import {
   analisarSugestao,
   aceitarSugestao,
   recusarSugestao,
+  analisarSugestoesEmLote,
   listarClientes,
   salvarCliente,
   excluirCliente,
@@ -80,6 +80,8 @@ const vazio = {
 };
 
 export default function App() {
+  const [sugestaoSelecionada, setSugestaoSelecionada] = useState(null);
+  const [sidebarAberta, setSidebarAberta] = useState(false);
   const [clientes, setClientes] = useState([]);
   const [sugestoes, setSugestoes] = useState([]);
 
@@ -95,6 +97,7 @@ export default function App() {
   const [filtroSugestao, setFiltroSugestao] = useState("Pendente");
   const [carregandoSugestoes, setCarregandoSugestoes] = useState(false);
   const [processandoSugestao, setProcessandoSugestao] = useState(null);
+  const [processandoLote, setProcessandoLote] = useState(false);
 
   const [busca, setBusca] = useState("");
   const [filtroStatus, setFiltroStatus] = useState("Todos");
@@ -113,6 +116,8 @@ export default function App() {
   const [salvandoHistorico, setSalvandoHistorico] = useState(false);
 
   const [pagina, setPagina] = useState("dashboard");
+  const [pesquisasRealizadas, setPesquisasRealizadas] = useState([]);
+
   const [tarefas, setTarefas] = useState([]);
   const [carregandoTarefas, setCarregandoTarefas] = useState(false);
   const [modalTarefa, setModalTarefa] = useState(false);
@@ -151,7 +156,7 @@ export default function App() {
     }
   }
 
-    async function carregarSugestoes(nichoId = null) {
+  async function carregarSugestoes(nichoId = null) {
     setCarregandoSugestoes(true);
 
     try {
@@ -189,20 +194,19 @@ export default function App() {
     setResultadoPesquisa(null);
 
     try {
-  const resultado = await pesquisarEmpresas(
-    Number(nichoSelecionado),
-    cidadesSelecionadas.map(Number)
-  );
+      const resultado = await pesquisarEmpresas(
+        Number(nichoSelecionado),
+        cidadesSelecionadas.map(Number),
+      );
 
-  setResultadoPesquisa(resultado);
+      setResultadoPesquisa(resultado);
 
-  await carregarSugestoes(Number(nichoSelecionado));
-
-} catch (e) {
-  setErroPesquisa(e.message);
-} finally {
-  setPesquisando(false);
-}
+      await carregarSugestoes(Number(nichoSelecionado));
+    } catch (e) {
+      setErroPesquisa(e.message);
+    } finally {
+      setPesquisando(false);
+    }
   }
 
   useEffect(() => {
@@ -214,7 +218,7 @@ export default function App() {
   async function aprovarSugestao(id) {
     if (
       !confirm(
-        "Deseja aceitar esta sugestão e cadastrar a empresa como cliente?"
+        "Deseja aceitar esta sugestão e cadastrar a empresa como cliente?",
       )
     ) {
       return;
@@ -225,6 +229,9 @@ export default function App() {
 
     try {
       await aceitarSugestao(id);
+
+      setSugestaoSelecionada(null);
+
       await Promise.all([carregarSugestoes(), carregar()]);
     } catch (e) {
       setErro(e.message);
@@ -241,6 +248,9 @@ export default function App() {
 
     try {
       await recusarSugestao(id);
+
+      setSugestaoSelecionada(null);
+
       await carregarSugestoes();
     } catch (e) {
       setErro(e.message);
@@ -249,28 +259,65 @@ export default function App() {
     }
   }
 
-async function analisarEmpresaIA(id) {
-  setProcessandoSugestao(id);
-  setErro("");
+  async function analisarEmpresaIA(id) {
+    setProcessandoSugestao(id);
+    setErro("");
 
-  try {
-    await analisarSugestao(id);
-    await carregarSugestoes();
+    try {
+      await analisarSugestao(id);
 
-    alert("Análise concluída com sucesso!");
-  } catch (e) {
-    setErro(e.message);
-  } finally {
-    setProcessandoSugestao(null);
+      const atualizadas = await listarSugestoes();
+      setSugestoes(atualizadas);
+
+      const sugestaoAtualizada = atualizadas.find((s) => s.id === id);
+
+      if (sugestaoAtualizada) {
+        setSugestaoSelecionada(sugestaoAtualizada);
+      }
+
+      alert("Análise concluída com sucesso!");
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setProcessandoSugestao(null);
+    }
   }
-}
+
+  async function analisarEmpresasEmLote() {
+    if (processandoLote) return;
+
+    setProcessandoLote(true);
+    setErro("");
+
+    try {
+      const resultado = await analisarSugestoesEmLote();
+
+      await carregarSugestoes();
+
+      alert(
+        `Análise em lote concluída!\n\n` +
+          `Empresas analisadas: ${resultado.analisadas}\n` +
+          `Falhas: ${resultado.falhas}`,
+      );
+    } catch (e) {
+      if (e.message.includes("desativada")) {
+        setErro(
+          "A inteligência artificial está desativada. Ative-a somente após configurar os limites de gastos com seus responsáveis.",
+        );
+      } else {
+        setErro(e.message);
+      }
+    } finally {
+      setProcessandoLote(false);
+    }
+  }
 
   const sugestoesFiltradas = sugestoes.filter(
-    (s) => filtroSugestao === "Todas" || s.status === filtroSugestao
+    (s) => filtroSugestao === "Todas" || s.status === filtroSugestao,
   );
 
   const totalPendentes = sugestoes.filter(
-    (s) => s.status === "Pendente"
+    (s) => s.status === "Pendente",
   ).length;
 
   function abrirNovaTarefa(clienteId = "") {
@@ -308,7 +355,7 @@ async function analisarEmpresaIA(id) {
           ...formTarefa,
           cliente_id: Number(formTarefa.cliente_id),
         },
-        editandoTarefa
+        editandoTarefa,
       );
 
       setModalTarefa(false);
@@ -352,26 +399,22 @@ async function analisarEmpresaIA(id) {
     hoje.setHours(0, 0, 0, 0);
 
     const vencimento = new Date(
-      `${String(tarefa.data_vencimento).slice(0, 10)}T00:00:00`
+      `${String(tarefa.data_vencimento).slice(0, 10)}T00:00:00`,
     );
 
     return vencimento < hoje;
   }
 
-  const tarefasPendentes = tarefas.filter(
-    (t) => t.status !== "Concluída"
-  );
+  const tarefasPendentes = tarefas.filter((t) => t.status !== "Concluída");
 
   const tarefasAtrasadas = tarefasPendentes.filter(tarefaVencida);
 
-  const tarefasConcluidas = tarefas.filter(
-    (t) => t.status === "Concluída"
-  );
+  const tarefasConcluidas = tarefas.filter((t) => t.status === "Concluída");
 
   const proximasTarefas = [...tarefasPendentes]
     .filter((t) => !tarefaVencida(t))
     .sort((a, b) =>
-      String(a.data_vencimento).localeCompare(String(b.data_vencimento))
+      String(a.data_vencimento).localeCompare(String(b.data_vencimento)),
     )
     .slice(0, 5);
 
@@ -382,22 +425,17 @@ async function analisarEmpresaIA(id) {
 
   const maiorStatus = Math.max(
     ...clientesPorStatus.map((item) => item.total),
-    1
+    1,
   );
 
   const oportunidadesAtivas = clientes.filter((c) =>
-    ["Interessado", "Negociando"].includes(c.status)
+    ["Interessado", "Negociando"].includes(c.status),
   ).length;
 
   const filtrados = useMemo(() => {
     return clientes.filter((c) => {
-      const correspondeBusca = [
-        c.nome,
-        c.empresa,
-        c.cidade,
-        c.telefone,
-      ].some((v) =>
-        (v || "").toLowerCase().includes(busca.toLowerCase())
+      const correspondeBusca = [c.nome, c.empresa, c.cidade, c.telefone].some(
+        (v) => (v || "").toLowerCase().includes(busca.toLowerCase()),
       );
 
       const correspondeStatus =
@@ -526,75 +564,109 @@ async function analisarEmpresaIA(id) {
 
     if (!numero) return;
 
-    const numeroCompleto = numero.startsWith("55")
-      ? numero
-      : `55${numero}`;
+    const numeroCompleto = numero.startsWith("55") ? numero : `55${numero}`;
 
     window.open(
       `https://wa.me/${numeroCompleto}`,
       "_blank",
-      "noopener,noreferrer"
+      "noopener,noreferrer",
     );
   }
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      <aside
+        className={`sidebar ${sidebarAberta ? "sidebar-aberta" : "sidebar-fechada"}`}
+      >
         <div className="brand">
           <span className="brand-mark">N</span>
+
           <div>
             <strong>NYCK</strong>
             <small>CRM COMERCIAL</small>
           </div>
+
+          <button
+            type="button"
+            className="sidebar-toggle"
+            onClick={() => setSidebarAberta(!sidebarAberta)}
+            aria-label="Abrir ou fechar menu"
+          >
+            {sidebarAberta ? "×" : "☰"}
+          </button>
         </div>
 
         <div className="nav-label">MENU PRINCIPAL</div>
 
         <button
           type="button"
+          title="Dashboard"
           className={`nav-item ${pagina === "dashboard" ? "active" : ""}`}
-          onClick={() => setPagina("dashboard")}
+          onClick={() => {
+            setPagina("dashboard");
+            setSidebarAberta(false);
+          }}
         >
-          <LayoutDashboard size={18} /> Dashboard
+          <LayoutDashboard size={18} />
+          <span>Dashboard</span>
         </button>
 
         <button
           type="button"
+          title="Clientes"
           className={`nav-item ${pagina === "clientes" ? "active" : ""}`}
-          onClick={() => setPagina("clientes")}
+          onClick={() => {
+            setPagina("clientes");
+            setSidebarAberta(false);
+          }}
         >
-          <Users size={18} /> Clientes
+          <Users size={18} />
+          <span>Clientes</span>
         </button>
 
         <button
           type="button"
+          title="Tarefas"
           className={`nav-item ${pagina === "tarefas" ? "active" : ""}`}
           onClick={() => {
             setPagina("tarefas");
             carregarTarefas();
+            setSidebarAberta(false);
           }}
         >
-          <ListTodo size={18} /> Tarefas
+          <ListTodo size={18} />
+          <span>Tarefas</span>
         </button>
 
         <button
           type="button"
+          title="Prospecção"
           className={`nav-item ${pagina === "prospeccao" ? "active" : ""}`}
           onClick={() => {
             setPagina("prospeccao");
             carregarSugestoes();
+            setSidebarAberta(false);
           }}
         >
-          <Target size={18} /> Prospecção
+          <Target size={18} />
+          <span>Prospecção</span>
           {totalPendentes > 0 && (
             <span className="nav-count">{totalPendentes}</span>
           )}
         </button>
 
-        <div className="nav-item">
-          <Globe size={18} /> Pesquisa de empresas
-          <span className="soon">EM BREVE</span>
-        </div>
+        <button
+          type="button"
+          title="Pesquisa de empresas"
+          className={`nav-item ${pagina === "pesquisa" ? "active" : ""}`}
+          onClick={() => {
+            setPagina("pesquisa");
+            setSidebarAberta(false);
+          }}
+        >
+          <Globe size={18} />
+          <span>Pesquisa de empresas</span>
+        </button>
 
         <div className="sidebar-bottom">
           CRM NYCK <span>•</span> VERSÃO INICIAL
@@ -602,11 +674,15 @@ async function analisarEmpresaIA(id) {
 
         <button
           type="button"
+          title="Configurações"
           className={`nav-item ${pagina === "configuracoes" ? "active" : ""}`}
-          onClick={() => setPagina("configuracoes")}
+          onClick={() => {
+            setPagina("configuracoes");
+            setSidebarAberta(false);
+          }}
         >
           <BriefcaseBusiness size={18} />
-          Configurações
+          <span>Configurações</span>
         </button>
       </aside>
 
@@ -624,7 +700,9 @@ async function analisarEmpresaIA(id) {
                     ? "Tarefas e retornos"
                     : pagina === "configuracoes"
                       ? "Configurações de Prospecção"
-                      : "Central de Prospecção"}
+                      : pagina === "pesquisa"
+                        ? "Pesquisa de empresas"
+                        : "Central de Prospecção"}
             </h1>
 
             <p>
@@ -981,39 +1059,14 @@ async function analisarEmpresaIA(id) {
           </div>
         )}
 
-        {/* CENTRAL DE PROSPECÇÃO */}
-        {pagina === "prospeccao" && (
-          <section className="prospeccao">
-            <div className="dashboard-stats">
-              <div className="stat">
-                <span>TOTAL DE SUGESTÕES</span>
-                <strong>{sugestoes.length}</strong>
-                <Target />
-              </div>
-
-              <div className="stat">
-                <span>AGUARDANDO APROVAÇÃO</span>
-                <strong>{totalPendentes}</strong>
-                <Clock />
-              </div>
-
-              <div className="stat">
-                <span>EMPRESAS ACEITAS</span>
-                <strong>
-                  {sugestoes.filter((s) => s.status === "Aceita").length}
-                </strong>
-                <CheckCircle2 />
-              </div>
-            </div>
-
-            {/* PAINEL DE PESQUISA */}
+        {/* PESQUISA DE EMPRESAS */}
+        {pagina === "pesquisa" && (
+          <section className="pesquisa-empresas">
             <section className="panel painel-pesquisa">
               <div className="panel-head">
                 <div>
                   <h2>Pesquisa de empresas</h2>
-                  <p>
-                    Encontre empresas em Santa Catarina para prospectar.
-                  </p>
+                  <p>Encontre empresas em Santa Catarina para prospectar.</p>
                 </div>
                 <Search size={21} />
               </div>
@@ -1045,14 +1098,11 @@ async function analisarEmpresaIA(id) {
                       <span>Nenhuma cidade ativa cadastrada.</span>
                     ) : (
                       cidades.map((cidade) => (
-                        <label
-                          className="pesquisa-cidade"
-                          key={cidade.id}
-                        >
+                        <label className="pesquisa-cidade" key={cidade.id}>
                           <input
                             type="checkbox"
                             checked={cidadesSelecionadas.includes(
-                              String(cidade.id)
+                              String(cidade.id),
                             )}
                             onChange={(e) => {
                               const id = String(cidade.id);
@@ -1060,7 +1110,7 @@ async function analisarEmpresaIA(id) {
                               setCidadesSelecionadas((atuais) =>
                                 e.target.checked
                                   ? [...atuais, id]
-                                  : atuais.filter((item) => item !== id)
+                                  : atuais.filter((item) => item !== id),
                               );
                             }}
                           />
@@ -1082,7 +1132,7 @@ async function analisarEmpresaIA(id) {
                     setCidadesSelecionadas(
                       cidadesSelecionadas.length === cidades.length
                         ? []
-                        : cidades.map((c) => String(c.id))
+                        : cidades.map((c) => String(c.id)),
                     )
                   }
                 >
@@ -1109,19 +1159,14 @@ async function analisarEmpresaIA(id) {
                 </button>
               </div>
 
-              {erroPesquisa && (
-                <div className="error">{erroPesquisa}</div>
-              )}
-
+              {erroPesquisa && <div className="error">{erroPesquisa}</div>}
               {resultadoPesquisa && (
                 <div className="pesquisa-resultado">
                   <h3>Resultado da pesquisa</h3>
 
                   <div className="pesquisa-resultado-grid">
                     <div className="pesquisa-resultado-card">
-                      <strong>
-                        {resultadoPesquisa.totalEncontradas ?? 0}
-                      </strong>
+                      <strong>{resultadoPesquisa.totalEncontradas ?? 0}</strong>
                       <span>Encontradas</span>
                     </div>
 
@@ -1142,6 +1187,33 @@ async function analisarEmpresaIA(id) {
                 </div>
               )}
             </section>
+          </section>
+        )}
+
+        {/* CENTRAL DE PROSPECÇÃO */}
+        {pagina === "prospeccao" && (
+          <section className="prospeccao">
+            <div className="dashboard-stats">
+              <div className="stat">
+                <span>TOTAL DE SUGESTÕES</span>
+                <strong>{sugestoes.length}</strong>
+                <Target />
+              </div>
+
+              <div className="stat">
+                <span>AGUARDANDO APROVAÇÃO</span>
+                <strong>{totalPendentes}</strong>
+                <Clock />
+              </div>
+
+              <div className="stat">
+                <span>EMPRESAS ACEITAS</span>
+                <strong>
+                  {sugestoes.filter((s) => s.status === "Aceita").length}
+                </strong>
+                <CheckCircle2 />
+              </div>
+            </div>
 
             {/* LISTA DE SUGESTÕES */}
             <section className="panel">
@@ -1153,7 +1225,18 @@ async function analisarEmpresaIA(id) {
                     carteira.
                   </p>
                 </div>
-                <Sparkles size={21} />
+
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={analisarEmpresasEmLote}
+                  disabled={processandoLote}
+                >
+                  <Sparkles size={17} />
+                  {processandoLote
+                    ? "Analisando..."
+                    : "Analisar até 5 empresas"}
+                </button>
               </div>
 
               <div className="filtros-status">
@@ -1190,15 +1273,15 @@ async function analisarEmpresaIA(id) {
               ) : (
                 <div className="sugestoes-lista">
                   {sugestoesFiltradas.map((s) => (
-                    <article className="sugestao-card" key={s.id}>
-                      <div className="sugestao-topo">
-                        <div>
-                          <span className="eyebrow">
-                            SUGESTÃO #{s.id}
-                          </span>
-                          <h3>{s.empresa}</h3>
-                          <p>{s.nome || "Contato não informado"}</p>
-                        </div>
+                    <article
+                      className="sugestao-card mini-card"
+                      key={s.id}
+                      onClick={() => setSugestaoSelecionada(s)}
+                    >
+                      <div className="mini-card-topo">
+                        <span className="mini-card-icone">
+                          <BriefcaseBusiness size={19} />
+                        </span>
 
                         <span
                           className={`status-sugestao ${s.status.toLowerCase()}`}
@@ -1207,156 +1290,213 @@ async function analisarEmpresaIA(id) {
                         </span>
                       </div>
 
-                      <div className="sugestao-informacoes">
+                      <h3>{s.empresa}</h3>
+
+                      <div className="mini-card-info">
                         <span>
-                          <MapPin size={15} />
+                          <MapPin size={13} />
                           {s.cidade || "Cidade não informada"}
                         </span>
 
                         <span>
-                          <BriefcaseBusiness size={15} />
-                          {s.segmento || "Segmento não informado"}
-                        </span>
-
-                        <span>
-                          <Globe size={15} />
-                          {s.site || "Sem site identificado"}
+                          <BriefcaseBusiness size={13} />
+                          {s.segmento || "Sem segmento"}
                         </span>
                       </div>
 
-                      <div className="sugestao-detalhes">
-                        <div>
-                          <small>POTENCIAL COMERCIAL</small>
-                          <strong>{s.potencial || "Não avaliado"}</strong>
-                        </div>
+                      {s.pontuacao_ia !== null &&
+                        s.pontuacao_ia !== undefined && (
+                          <div className="mini-card-pontuacao">
+                            <Sparkles size={13} />
+                            IA: {s.pontuacao_ia}/100
+                          </div>
+                        )}
 
-                        <div>
-                          <small>ORIGEM</small>
-                          <strong>{s.origem}</strong>
-                        </div>
+                      <div className="mini-card-rodape">
+                        Ver detalhes
+                        <span>↗</span>
                       </div>
-
-                      {s.pontuacao_ia !== null && s.pontuacao_ia !== undefined ? (
-  <div className="sugestao-motivo">
-    <strong>ANÁLISE DA INTELIGÊNCIA ARTIFICIAL</strong>
-    <p>Pontuação: {s.pontuacao_ia}/100</p>
-    <p>Potencial: {s.potencial}</p>
-    <p>Recomendação: {s.recomendacao_ia || "Não definida"}</p>
-
-    {s.resumo_ia && <p>{s.resumo_ia}</p>}
-
-    {Array.isArray(s.oportunidades_ia) &&
-      s.oportunidades_ia.length > 0 && (
-        <>
-          <strong>Oportunidades</strong>
-          <ul>
-            {s.oportunidades_ia.map((item, index) => (
-              <li key={index}>{item}</li>
-            ))}
-          </ul>
-        </>
-      )}
-
-    {Array.isArray(s.riscos_ia) && s.riscos_ia.length > 0 && (
-      <>
-        <strong>Riscos</strong>
-        <ul>
-          {s.riscos_ia.map((item, index) => (
-            <li key={index}>{item}</li>
-          ))}
-        </ul>
-      </>
-    )}
-  </div>
-) : null}
-
-                      {s.motivo_recomendacao && (
-                        <div className="sugestao-motivo">
-                          <strong>Por que foi recomendada?</strong>
-                          <p>{s.motivo_recomendacao}</p>
-                        </div>
-                      )}
-
-                      {s.telefone && (
-                        <div className="sugestao-contato">
-                          <Phone size={15} />
-                          {s.telefone}
-                        </div>
-                      )}
-
-                      {s.email && (
-                        <div className="sugestao-contato">
-                          <Mail size={15} />
-                          {s.email}
-                        </div>
-                      )}
-
-                      {s.instagram && (
-                        <div className="sugestao-contato">
-                          <Globe size={15} />
-                          {s.instagram}
-                        </div>
-                      )}
-
-                      {s.status === "Pendente" && (
-                        <div className="sugestao-acoes">
-                          <button
-                            type="button"
-                            className="primary"
-                            disabled={processandoSugestao === s.id}
-                            onClick={() => aprovarSugestao(s.id)}
-                          >
-                            <Check size={16} />
-                            {processandoSugestao === s.id
-                              ? "Processando..."
-                              : "Aceitar empresa"}
-                          </button>
-
-                          <button
-                            type="button"
-                            className="secondary"
-                            disabled={processandoSugestao === s.id}
-                            onClick={() => rejeitarSugestao(s.id)}
-                          >
-                            <XCircle size={16} />
-                            Recusar
-                          </button>
-                        </div>
-                      )}
-
-                      <div className="sugestao-acoes">
-  <button
-    type="button"
-    className="secondary"
-    disabled={processandoSugestao === s.id}
-    onClick={() => analisarEmpresaIA(s.id)}
-  >
-    <Sparkles size={16} />
-    {processandoSugestao === s.id
-      ? "Analisando..."
-      : s.pontuacao_ia !== null && s.pontuacao_ia !== undefined
-        ? "Reanalisar com IA"
-        : "Analisar com IA"}
-  </button>
-</div>
-
-                      {s.status === "Aceita" && (
-                        <div className="sugestao-finalizada">
-                          <CheckCircle2 size={16} />
-                          Empresa aprovada e adicionada à base de clientes.
-                        </div>
-                      )}
-
-                      {s.status === "Recusada" && (
-                        <div className="sugestao-finalizada">
-                          Sugestão recusada.
-                        </div>
-                      )}
                     </article>
                   ))}
                 </div>
               )}
             </section>
+
+            {/* MODAL DE DETALHES DA SUGESTÃO */}
+            {sugestaoSelecionada && (
+              <div
+                className="overlay"
+                onClick={() => setSugestaoSelecionada(null)}
+              >
+                <div
+                  className="modal detalhe-modal"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="modal-head">
+                    <div>
+                      <span className="eyebrow">FICHA DA EMPRESA</span>
+                      <h2>{sugestaoSelecionada.empresa}</h2>
+                      <p>
+                        {sugestaoSelecionada.nome || "Contato não informado"}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      onClick={() => setSugestaoSelecionada(null)}
+                    >
+                      <X />
+                    </button>
+                  </div>
+
+                  <span
+                    className={`status-sugestao ${sugestaoSelecionada.status.toLowerCase()}`}
+                  >
+                    {sugestaoSelecionada.status}
+                  </span>
+
+                  <div className="dados-cliente">
+                    <div className="dado">
+                      <span>CIDADE</span>
+                      <strong>
+                        {sugestaoSelecionada.cidade || "Não informada"}
+                      </strong>
+                    </div>
+
+                    <div className="dado">
+                      <span>SEGMENTO</span>
+                      <strong>
+                        {sugestaoSelecionada.segmento || "Não informado"}
+                      </strong>
+                    </div>
+
+                    <div className="dado">
+                      <span>TELEFONE</span>
+                      <strong>
+                        {sugestaoSelecionada.telefone || "Não informado"}
+                      </strong>
+                    </div>
+
+                    <div className="dado">
+                      <span>E-MAIL</span>
+                      <strong>
+                        {sugestaoSelecionada.email || "Não informado"}
+                      </strong>
+                    </div>
+
+                    <div className="dado">
+                      <span>SITE</span>
+                      <strong>
+                        {sugestaoSelecionada.site || "Não identificado"}
+                      </strong>
+                    </div>
+
+                    <div className="dado">
+                      <span>INSTAGRAM</span>
+                      <strong>
+                        {sugestaoSelecionada.instagram || "Não informado"}
+                      </strong>
+                    </div>
+
+                    <div className="dado">
+                      <span>POTENCIAL</span>
+                      <strong>
+                        {sugestaoSelecionada.potencial || "Não avaliado"}
+                      </strong>
+                    </div>
+
+                    <div className="dado">
+                      <span>ORIGEM</span>
+                      <strong>
+                        {sugestaoSelecionada.origem || "Não informada"}
+                      </strong>
+                    </div>
+                  </div>
+
+                  {sugestaoSelecionada.motivo_recomendacao && (
+                    <div className="sugestao-motivo">
+                      <strong>POR QUE FOI RECOMENDADA?</strong>
+                      <p>{sugestaoSelecionada.motivo_recomendacao}</p>
+                    </div>
+                  )}
+
+                  {sugestaoSelecionada.pontuacao_ia != null && (
+                    <div className="sugestao-motivo">
+                      <strong>ANÁLISE DA INTELIGÊNCIA ARTIFICIAL</strong>
+                      <p>Pontuação: {sugestaoSelecionada.pontuacao_ia}/100</p>
+                      <p>
+                        Recomendação:{" "}
+                        {sugestaoSelecionada.recomendacao_ia || "Não definida"}
+                      </p>
+                      <p>{sugestaoSelecionada.resumo_ia}</p>
+
+                      {sugestaoSelecionada.oportunidades_ia?.length > 0 && (
+                        <>
+                          <strong>Oportunidades</strong>
+                          <ul>
+                            {sugestaoSelecionada.oportunidades_ia.map(
+                              (item, i) => (
+                                <li key={i}>{item}</li>
+                              ),
+                            )}
+                          </ul>
+                        </>
+                      )}
+
+                      {sugestaoSelecionada.riscos_ia?.length > 0 && (
+                        <>
+                          <strong>Riscos</strong>
+                          <ul>
+                            {sugestaoSelecionada.riscos_ia.map((item, i) => (
+                              <li key={i}>{item}</li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {sugestaoSelecionada.status === "Pendente" && (
+                    <div className="sugestao-acoes">
+                      <button
+                        type="button"
+                        className="primary"
+                        disabled={
+                          processandoSugestao === sugestaoSelecionada.id
+                        }
+                        onClick={() => aprovarSugestao(sugestaoSelecionada.id)}
+                      >
+                        <Check size={16} />
+                        Aceitar empresa
+                      </button>
+
+                      <button
+                        type="button"
+                        className="secondary"
+                        disabled={
+                          processandoSugestao === sugestaoSelecionada.id
+                        }
+                        onClick={() => rejeitarSugestao(sugestaoSelecionada.id)}
+                      >
+                        <XCircle size={16} />
+                        Recusar
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="secondary"
+                    disabled={processandoSugestao === sugestaoSelecionada.id}
+                    onClick={() => analisarEmpresaIA(sugestaoSelecionada.id)}
+                  >
+                    <Sparkles size={16} />
+                    Analisar com IA
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         )}
 
@@ -1783,8 +1923,7 @@ async function analisarEmpresaIA(id) {
                 <div className="dado dado-observacoes">
                   <span>OBSERVAÇÕES</span>
                   <strong>
-                    {detalhe.observacoes ||
-                      "Nenhuma observação cadastrada."}
+                    {detalhe.observacoes || "Nenhuma observação cadastrada."}
                   </strong>
                 </div>
 
@@ -1812,10 +1951,7 @@ async function analisarEmpresaIA(id) {
               </div>
             ) : (
               <div className="historico-area">
-                <form
-                  className="form-historico"
-                  onSubmit={registrarContato}
-                >
+                <form className="form-historico" onSubmit={registrarContato}>
                   <h3>
                     <Plus size={17} /> Registrar contato
                   </h3>
@@ -1845,14 +1981,9 @@ async function analisarEmpresaIA(id) {
                     />
                   </label>
 
-                  <button
-                    className="primary"
-                    disabled={salvandoHistorico}
-                  >
+                  <button className="primary" disabled={salvandoHistorico}>
                     <Plus size={16} />
-                    {salvandoHistorico
-                      ? "Salvando..."
-                      : "Salvar contato"}
+                    {salvandoHistorico ? "Salvando..." : "Salvar contato"}
                   </button>
                 </form>
 
@@ -1868,16 +1999,12 @@ async function analisarEmpresaIA(id) {
                       <CalendarDays size={28} />
                       <strong>Nenhum contato registrado</strong>
                       <span>
-                        Os contatos realizados com esta empresa aparecerão
-                        aqui.
+                        Os contatos realizados com esta empresa aparecerão aqui.
                       </span>
                     </div>
                   ) : (
                     historico.map((registro) => (
-                      <div
-                        className="registro-historico"
-                        key={registro.id}
-                      >
+                      <div className="registro-historico" key={registro.id}>
                         <div className="registro-topo">
                           <div className="registro-canal">
                             {registro.canal === "WhatsApp" ? (
