@@ -575,6 +575,22 @@ export default function App() {
 
   return (
     <div className="app">
+      <button
+  type="button"
+  className="mobile-menu-toggle"
+  onClick={() => setSidebarAberta(!sidebarAberta)}
+  aria-label="Abrir ou fechar menu"
+>
+  {sidebarAberta ? "×" : "☰"}
+</button>
+
+{sidebarAberta && (
+  <div
+    className="sidebar-overlay"
+    onClick={() => setSidebarAberta(false)}
+  />
+)}
+
       <aside
         className={`sidebar ${sidebarAberta ? "sidebar-aberta" : "sidebar-fechada"}`}
       >
