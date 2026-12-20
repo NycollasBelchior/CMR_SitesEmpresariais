@@ -16,6 +16,9 @@ router.put('/:id/aceitar', controller.aceitar);
 // Recusar sugestão
 router.put('/:id/recusar', controller.recusar);
 
+// Analisar empresas em lote com IA
+router.post('/analisar-lote', controller.analisarLote);
+
 // Analisar empresa individualmente com IA
 router.post('/:id/analisar', controller.analisarIndividual);
 

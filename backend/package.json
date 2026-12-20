@@ -4,12 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "test": "node --env-file=.env.test --test tests/*.test.js",
+    "test:postgres": "node --env-file=.env.test --test tests/controleIA.postgres.test.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
+    "js-tiktoken": "^1.0.21",
     "openai": "^7.79.0",
     "pg": "^8.13.1"
   },
